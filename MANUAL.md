@@ -691,52 +691,138 @@ Dokumentasi API lengkap: `http://localhost:8000/api/docs/` (jika docs di-enable)
 
 ## 10. Backup & Restore
 
-### Backup Database
+Nilai penting di instalasi ini:
+- User dan database PostgreSQL adalah **`nopbox`** (bukan `netbox`). User ini berbeda dari user web UI (`admin`).
+- Saat restore, **postgres tetap dinyalakan**; yang dihentikan hanya `nopbox` dan `nopbox-worker`. Jangan jalankan `docker compose down` sebelum `exec postgres` (container akan berhenti sehingga `exec` gagal).
+- Format backup yang disarankan: **custom format** `pg_dump -Fc` (`.dump`). Lebih kecil dan bisa dipulihkan dengan `pg_restore`.
+- **Hindari redirect `>` langsung ke file di Windows PowerShell** untuk `pg_dump`: PowerShell lama mengubah output biner menjadi teks UTF-16 sehingga file backup rusak. Gunakan `-f` di container lalu `docker compose cp` seperti di bawah (aman di Bash maupun PowerShell).
+
+### 10.1 Backup Database
+
+Buat dump di dalam container lalu salin ke folder proyek:
 
 ```bash
-# Backup PostgreSQL
-docker compose exec postgres pg_dumpall -U netbox > backup-$(date +%Y%m%d).sql
+docker compose exec -T postgres pg_dump -U nopbox -d nopbox -Fc --no-owner -f /tmp/nopbox-backup.dump
+docker compose cp postgres:/tmp/nopbox-backup.dump ./nopbox-backup.dump
+docker compose exec -T postgres rm -f /tmp/nopbox-backup.dump
+```
 
-# Backup hanya database netbox
-docker compose exec postgres pg_dump -U netbox netbox > backup-netbox-$(date +%Y%m%d).sql
+Simpan juga konfigurasi & secret lokal (tidak tersimpan di database):
 
-# Backup config
+```bash
 cp -r env/ env-backup/
+cp -r configuration/ config-backup/
 ```
 
-### Restore Database
+### 10.2 Restore Database
+
+> **Peringatan:** prosedur ini **menghapus seluruh isi database `nopbox` saat ini** dan menggantinya dengan isi backup.
+
+Persiapan penting:
+1. Pastikan versi aplikasi cocok. NOPBox ini adalah **NetBox v4.7.7**. Backup dari versi NetBox lebih baru tidak bisa di-restore ke sini. Backup dari versi lebih lama akan otomatis di-migrate saat container start (uji di staging dulu).
+2. **Jika backup berasal dari instance NetBox/NOPBox lain:**
+   - Idealnya samakan `SECRET_KEY` dan `API_TOKEN_PEPPER_1` di `env/nopbox.env` dengan milik instance asal. Setelah mengubahnya, jalankan `docker compose up -d`.
+   - Jika tidak sama:
+     - Beda `SECRET_KEY` → password login lama **tidak berlaku** (hash password Django bergantung pada `SECRET_KEY`), dan secret webhook terenkripsi tidak bisa dibaca.
+     - Beda `API_TOKEN_PEPPER_1` → **semua API token lama tidak valid** (token di-hash memakai pepper ini) dan harus dibuat ulang lewat UI.
+   - Kredensial login yang digunakan setelah restore adalah **user di dalam database hasil restore**, bukan `SUPERUSER_*` di `.env` (`super_user.py` tidak menimpa user yang sudah ada).
+
+Langkah restore untuk format **custom `.dump`** (hasil `pg_dump -Fc`):
 
 ```bash
-# Hentikan aplikasi
-docker compose down
+# 1. Hentikan aplikasi (postgres tetap berjalan)
+docker compose stop nopbox nopbox-worker
 
-# Restore (paste SQL)
-cat backup-netbox-20241218.sql | docker compose exec -T postgres psql -U netbox netbox
+# 2. Opsional: cadangkan DB yang sekarang sebagai pengaman
+# docker compose exec -T postgres pg_dump -U nopbox -d nopbox -Fc --no-owner -f /tmp/pre-restore.dump
+# docker compose cp postgres:/tmp/pre-restore.dump ./pre-restore.dump
 
-# Start kembali
-docker compose up -d
+# 3. Drop & buat ulang database bersih
+docker compose exec -T postgres psql -U nopbox -d postgres -c "DROP DATABASE IF EXISTS nopbox WITH (FORCE);"
+docker compose exec -T postgres psql -U nopbox -d postgres -c "CREATE DATABASE nopbox OWNER nopbox ENCODING 'UTF8';"
+
+# 4. Salin file backup ke container postgres
+docker compose cp nopbox-backup.dump postgres:/tmp/restore.dump
+
+# 5. Jalankan pg_restore
+docker compose exec -T postgres pg_restore -U nopbox -d nopbox --no-owner --exit-on-error /tmp/restore.dump
+
+# 6. Bersihkan file sementara
+docker compose exec -T postgres rm -f /tmp/restore.dump
+
+# 7. Nyalakan kembali aplikasi
+docker compose up -d nopbox nopbox-worker
 ```
 
-### Backup Volume (Full)
+Langkah restore untuk format **SQL teks `.sql`** (hasil `pg_dump` tanpa `-Fc`):
 
 ```bash
-# List volumes
-docker volume ls | grep nopbox
-
-# Backup volume
-docker run --rm -v nopbox-postgres_data:/data -v $(pwd):/backup alpine \
-  tar czf /backup/postgres-data.tar.gz -C /data .
+docker compose stop nopbox nopbox-worker
+docker compose exec -T postgres psql -U nopbox -d postgres -c "DROP DATABASE IF EXISTS nopbox WITH (FORCE);"
+docker compose exec -T postgres psql -U nopbox -d postgres -c "CREATE DATABASE nopbox OWNER nopbox ENCODING 'UTF8';"
+docker compose cp nopbox-backup.sql postgres:/tmp/restore.sql
+docker compose exec -T postgres psql -U nopbox -d nopbox -v ON_ERROR_STOP=1 -f /tmp/restore.sql
+docker compose exec -T postgres rm -f /tmp/restore.sql
+docker compose up -d nopbox nopbox-worker
 ```
 
-### Automated Backup (Cron)
+Reset password admin jika password lama tidak bisa dipakai (misal karena `SECRET_KEY` berbeda):
+
+```bash
+docker compose exec nopbox python /opt/netbox/netbox/manage.py changepassword admin
+# atau buat superuser baru:
+docker compose exec nopbox python /opt/netbox/netbox/manage.py createsuperuser
+```
+
+Verifikasi setelah restore:
+
+```bash
+docker compose ps
+docker compose logs --no-color --tail 50 nopbox
+docker compose exec -T postgres psql -U nopbox -d nopbox -c "SELECT count(*) FROM django_migrations;"
+```
+
+Buka `http://localhost:8000/` dan pastikan data sudah muncul (sites, devices, prefix/IP, VLAN). Tunggu status container `healthy`.
+
+### 10.3 Backup & Restore Volume (Media)
+
+Backup database tidak menyertakan file upload (gambar/attachment) di volume media. Volume di proyek ini:
+- `nopbox_nopbox-postgres` — data PostgreSQL
+- `nopbox_nopbox-media-files` — `/opt/netbox/netbox/media` (lampiran & gambar)
+- `nopbox_nopbox-reports-files`, `nopbox_nopbox-scripts-files` — reports & scripts custom
+- `nopbox_nopbox-redis-data`, `nopbox_nopbox-redis-cache-data` — antrian/cache (tidak wajib di-backup)
+
+Backup volume media:
+
+```bash
+docker compose stop nopbox nopbox-worker
+docker run --rm -v nopbox_nopbox-media-files:/data:ro -v "${PWD}:/backup" alpine \
+  tar czf /backup/nopbox-media-backup.tar.gz -C /data .
+docker compose up -d nopbox nopbox-worker
+```
+
+Restore volume media (ganti nama file arsip sesuai backup Anda; hati-hati, isi volume dihapus dulu):
+
+```bash
+docker run --rm -v nopbox_nopbox-media-files:/data -v "${PWD}:/backup:ro" alpine \
+  sh -c "rm -rf /data/* && tar xzf /backup/nopbox-media-backup.tar.gz -C /data"
+```
+
+Catatan untuk PowerShell: `${PWD}` otomatis berisi path folder proyek; di PowerShell Windows Docker Desktop sebaiknya jalankan perintah `docker run` tersebut dari PowerShell normal tanpa tambahan quoting yang mengubah path.
+
+### 10.4 Automated Backup (Cron Linux)
 
 ```bash
 # /etc/cron.daily/nopbox-backup
 #!/bin/bash
+set -e
 cd /path/to/NOPBox
-docker compose exec -T postgres pg_dumpall -U netbox | gzip > /backups/nopbox-$(date +\%Y\%m\%d).sql.gz
+STAMP=$(date +%Y%m%d)
+docker compose exec -T postgres pg_dump -U nopbox -d nopbox -Fc --no-owner -f /tmp/nopbox-$STAMP.dump
+docker compose cp postgres:/tmp/nopbox-$STAMP.dump /backups/nopbox-$STAMP.dump
+docker compose exec -T postgres rm -f /tmp/nopbox-$STAMP.dump
 # Retensi 30 hari
-find /backups -name "nopbox-*.sql.gz" -mtime +30 -delete
+find /backups -name "nopbox-*.dump" -mtime +30 -delete
 ```
 
 ---
