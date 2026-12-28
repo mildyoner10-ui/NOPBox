@@ -1,0 +1,4 @@
+address,vrf,tenant,status,role,device,virtual_machine,interface,fhrp_group,is_primary,is_oob,dns_name,description,owner,comments
+10.10.1.11/24,VRF-CORE,Tenant A,active,anycast,sw-core-01,,,,false,false,sw-core-01.mgmt.local,IP manajemen sw-core-01,,
+10.10.1.12/24,VRF-CORE,Tenant A,active,anycast,sw-dist-01,,,,false,false,sw-dist-01.mgmt.local,IP manajemen sw-dist-01,,
+10.10.1.2/24,VRF-CORE,Tenant A,active,,fw-peri-01,,ethernet1/1,,false,true,fw-peri-01.mgmt.local,IP OOB firewall (di-assign ke interface mgmt),,

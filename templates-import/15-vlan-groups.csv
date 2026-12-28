@@ -1,0 +1,4 @@
+name,slug,scope_type,scope_name,scope_id,vid_ranges,tenant,description,owner,comments
+GRP-USER,grp-user,,,,1-4094,,Kelompok VLAN user,,
+GRP-SRV,grp-srv,,,,1-4094,,Kelompok VLAN server,,
+GRP-MGMT,grp-mgmt,,,,1-4094,,Kelompok VLAN manajemen,,

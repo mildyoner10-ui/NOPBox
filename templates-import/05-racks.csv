@@ -1,0 +1,4 @@
+site,location,group,name,facility_id,tenant,status,role,rack_type,form_factor,serial,asset_tag,width,u_height,desc_units,outer_width,outer_height,outer_depth,outer_unit,mounting_depth,airflow,cooling_capability,cooling_capacity,weight,max_weight,weight_unit,description
+DC Jakarta 1,,,Rack-01,ID-JKT-001,,active,,,4-post-frame,RK0001,AST-0001,19,42,false,600,2000,1000,mm,800,,,,,,,Rack utama lantai 1
+DC Jakarta 1,,,Rack-02,ID-JKT-001,,active,,,4-post-frame,RK0002,AST-0002,19,42,false,600,2000,1000,mm,800,,,,,,,
+DR Surabaya,,,Rack-01,ID-SBY-001,,planned,,,4-post-frame,RK0101,AST-0101,19,42,false,600,2000,1000,mm,800,,,,,,,

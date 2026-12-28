@@ -1,0 +1,4 @@
+name,slug,color,weight,description,object_types,owner,id
+Critical,critical,ff0000,1000,Objek kritis,"dcim.device,ipam.ipaddress",,
+Production,production,00ff00,500,Lingkungan produksi,"dcim.device,dcim.interface",,
+Tenant-A-Asset,tenant-a-asset,00aaff,100,Aset khusus Tenant A,dcim.device,,

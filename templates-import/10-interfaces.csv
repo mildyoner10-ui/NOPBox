@@ -1,0 +1,9 @@
+device,name,label,parent,bridge,lag,type,channels,channel_id,speed,duplex,enabled,mark_connected,wwn,vdcs,mtu,mgmt_only,description,poe_mode,poe_type,mode,vlan_group,untagged_vlan,tagged_vlans,qinq_svlan,vrf,rf_role,rf_channel,rf_channel_frequency,rf_channel_width,tx_power,owner,tags
+sw-core-01,Gi1/0/1,,,,,1000base-t,,,1000000,,true,,,,1500,false,Uplink ke dist-01,,,,,,,,,,,,,,,
+sw-core-01,Gi1/0/2,,,,,1000base-t,,,1000000,,true,,,,1500,false,Port akses user,,,,,,,,,,,,,,,
+sw-core-01,Te1/0/1,,,,,40gbase-x-qsfpp,,,40000000,,true,,,,9000,false,Trunk 40G,,,,,,,,,,,,,,,
+sw-core-01,mgmt0,,,,,1000base-t,,,1000000,,true,,,,1500,true,Interface manajemen OOB,,,,,,,,,,,,,,,
+sw-dist-01,Gi1/0/1,,,,,1000base-t,,,1000000,,true,,,,1500,false,Uplink ke core,,,,,,,,,,,,,,,
+sw-dist-01,Gi1/0/2,,,,,1000base-t,,,1000000,,true,,,,1500,false,Downlink access,,,,,,,,,,,,,,,
+fw-peri-01,ethernet1/1,,,,,10gbase-x-sfpp,,,10000000,,true,,,,1500,false,Ke ISP A,,,,,,,,,,,,,,,
+fw-peri-01,ethernet1/2,,,,,10gbase-x-sfpp,,,10000000,,true,,,,1500,false,Ke ISP B,,,,,,,,,,,,,,,

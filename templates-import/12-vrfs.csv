@@ -1,0 +1,3 @@
+name,rd,tenant,enforce_unique,description,import_targets,export_targets,owner,comments
+VRF-CORE,65001:100,,true,VRF routing inti,,,,
+VRF-MGMT,65001:999,,false,VRF manajemen OOB,,,,

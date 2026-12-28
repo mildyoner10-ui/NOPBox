@@ -1,0 +1,6 @@
+prefix,vrf,tenant,vlan_group,vlan_site,vlan,status,role,scope_type,scope_name,scope_id,is_pool,mark_utilized,description,owner,comments
+10.0.0.0/8,VRF-CORE,,,,,active,,,,,,,Range privat utama,,
+10.10.0.0/16,VRF-CORE,Tenant A,,,,active,,,,,,,Server farm,,
+10.10.1.0/24,VRF-CORE,Tenant A,,,,active,,,,,,,Manajemen switch,,
+172.16.0.0/12,VRF-CORE,,,,,active,,,,,,,Range privat kedua,,
+192.168.100.0/24,VRF-MGMT,,,,,active,,,,,,,OOB management,,

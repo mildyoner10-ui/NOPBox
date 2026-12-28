@@ -1,0 +1,14 @@
+.git*
+*.md
+docker-compose*
+branding/
+env/
+netbox-src/.git*
+netbox-src/.github
+netbox-src/.claude
+netbox-src/.tx
+netbox-src/contrib
+netbox-src/scripts
+netbox-src/upgrade.sh
+netbox-src/.pre-commit-config.yaml
+netbox-src/.readthedocs.yaml

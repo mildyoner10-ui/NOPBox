@@ -1,0 +1,4 @@
+name,slug,color,description
+core,core,ff0000,Core routing/switching
+distribution,distribution,0000ff,Distribution layer
+firewall,firewall,ffff00,Firewall

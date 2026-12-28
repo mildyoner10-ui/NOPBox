@@ -1,0 +1,4 @@
+manufacturer,model,slug,part_number,u_height,is_full_depth,description
+Cisco Systems,Catalyst 9500-48Y4C,catalyst-9500-48y4c,,1,true,Core switch 1G/10G/40G
+Cisco Systems,Catalyst 9300-48P,catalyst-9300-48p,,1,true,Access/distribution switch
+Palo Alto Networks,PA-3220,pa-3220,,1,true,Firewall

@@ -1,0 +1,4 @@
+name,role,tenant,manufacturer,device_type,platform,serial,asset_tag,status,site,location,rack,position,face,latitude,longitude,parent,device_bay,airflow,cooling_method,virtual_chassis,vc_position,vc_priority,cluster,description,config_template,owner,comments
+sw-core-01,core,Tenant A,Cisco Systems,Catalyst 9500-48Y4C,,FDO12345678,AST-1001,active,DC Jakarta 1,,Rack-01,42,front,,,,,,,,,,,Core switch utama,,,
+sw-dist-01,distribution,Tenant A,Cisco Systems,Catalyst 9300-48P,,FDO87654321,AST-1002,active,DC Jakarta 1,,Rack-01,40,front,,,,,,,,,,,Dist switch lantai 1,,,
+fw-peri-01,firewall,Tenant A,Palo Alto Networks,PA-3220,,PAN12345,AST-1003,active,DC Jakarta 1,,Rack-02,1,front,,,,,,,,,,,Firewall perimeter,,,

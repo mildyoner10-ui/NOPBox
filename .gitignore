@@ -1,0 +1,23 @@
+# Local overrides & secrets
+docker-compose.override.yml
+secrets/
+env/*.env
+
+# Upstream git metadata (vendored source is tracked as plain files)
+netbox-src/.git/
+
+# Local artifacts
+.openchamber/
+build-log.txt
+test-login.py
+test-news-widget.py
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS
+Thumbs.db
+.DS_Store

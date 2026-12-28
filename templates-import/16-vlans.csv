@@ -1,0 +1,5 @@
+site,group,vid,name,tenant,status,role,description,qinq_role,qinq_svlan,owner,comments
+DC Jakarta 1,GRP-USER,100,Users-Tenant-A,Tenant A,active,,VLAN user Tenant A,,,,
+DC Jakarta 1,GRP-USER,110,Voice-Tenant-A,Tenant A,active,,VLAN voice Tenant A,,,,
+DC Jakarta 1,GRP-SRV,200,Servers,Tenant A,active,,VLAN server farm,,,,
+DC Jakarta 1,GRP-MGMT,999,Management,,active,,VLAN manajemen jaringan,,,,

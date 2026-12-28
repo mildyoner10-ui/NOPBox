@@ -1,0 +1,3 @@
+side_a_site,side_a_device,side_a_power_panel,side_a_type,side_a_name,side_b_site,side_b_device,side_b_power_panel,side_b_type,side_b_name,type,status,profile,tenant,bundle,label,color,length,length_unit,description,owner,comments
+,sw-core-01,,dcim.interface,Gi1/0/1,,sw-dist-01,,dcim.interface,Gi1/0/1,cat6a,connected,,,,UPLINK-01,,,,Uplink core ke dist,,
+,sw-core-01,,dcim.interface,Gi1/0/2,,fw-peri-01,,dcim.interface,ethernet1/1,cat6a,connected,,,,UPLINK-02,,,,Core ke firewall,,
