@@ -81,6 +81,9 @@ COPY configuration/ /etc/netbox/config/
 COPY docker/granian.py /opt/netbox/netbox/netbox/granian.py
 COPY VERSION /opt/netbox/VERSION
 
+# Ensure scripts are executable regardless of the host checkout's file mode
+RUN chmod +x /opt/netbox/docker-entrypoint.sh /opt/netbox/launch-nopbox.sh /opt/netbox/health.sh
+
 WORKDIR /opt/netbox/netbox
 
 # Must set permissions for '/opt/netbox/netbox/media' directory
